@@ -43,7 +43,22 @@ install() {
     echo "Copy '$target' to '$dest'..."
     cp "$target" "$dest"
   done
+  _link_nvim_config
   echo "Finished."
+}
+
+# Neovim >= 0.10 no longer reads ~/.vimrc automatically; it only reads
+# $XDG_CONFIG_HOME/nvim/init.vim (or init.lua). Symlink it so the shared
+# vimrc works with both vim and nvim.
+_link_nvim_config() {
+  if command -v nvim >/dev/null 2>&1; then
+    local nvim_config="$HOME/.config/nvim/init.vim"
+    mkdir -p "$(dirname "$nvim_config")"
+    if [[ ! -e "$nvim_config" ]]; then
+      echo "Link '$nvim_config' to '$HOME/.vimrc'..."
+      ln -s "$HOME/.vimrc" "$nvim_config"
+    fi
+  fi
 }
 
 showdiff() {
