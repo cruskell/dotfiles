@@ -133,3 +133,8 @@ if { which ghq &> /dev/null } then
     bindkey '^G' fzf-ghq
 fi
 
+# Machine-local settings (not managed by dotfiles)
+if [ -f ~/.zshrc.local ]; then
+  source ~/.zshrc.local
+fi
+

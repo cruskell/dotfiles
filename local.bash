@@ -3,11 +3,22 @@
 export FZF_DEFAULT_OPTS='--color=fg:#f8f8f2,hl:#bd93f9 --color=fg+:#f8f8f2,hl+:#bd93f9 --color=info:#ffb86c,prompt:#8e71d4,pointer:#ff79c6 --color=marker:#ff79c6,spinner:#ffb86c,header:#6272a4'
 export BAT_THEME="Dracula"
 
-. ~/ghq/github.com/lincheney/fzf-tab-completion/bash/fzf-bash-completion.sh
-bind -x '"\t": fzf_bash_completion'
+# bat is named "batcat" on Debian/Ubuntu and "bat" on macOS/Homebrew
+if command -v bat >/dev/null 2>&1; then
+  BAT=bat
+else
+  BAT=batcat
+fi
+
+# fzf tab completion requires bash >= 4 (uses readarray, etc.); macOS ships
+# bash 3.2, so skip it there instead of failing to parse.
+if [[ ${BASH_VERSINFO[0]} -ge 4 && -f ~/ghq/github.com/lincheney/fzf-tab-completion/bash/fzf-bash-completion.sh ]]; then
+  . ~/ghq/github.com/lincheney/fzf-tab-completion/bash/fzf-bash-completion.sh
+  bind -x '"\t": fzf_bash_completion'
+fi
 
 _fzf_ghq_list() {
-  local path=$(ghq list | fzf --reverse --height 30% --preview 'batcat --color=always '$HOME'/ghq/{}/README.md')
+  local path=$(ghq list | fzf --reverse --height 30% --preview "$BAT --color=always $HOME/ghq/{}/README.md")
   if [[ -z $path ]]; then
     return 1
   fi
@@ -25,7 +36,7 @@ _fzf_find() {
   else
     list=$(find * -type f)
   fi
-  local path=$(echo "$list" | fzf --reverse --height 30% --preview 'batcat --color=always {}')
+  local path=$(echo "$list" | fzf --reverse --height 30% --preview "$BAT --color=always {}")
   if [[ -z $path ]]; then
     return 0
   fi
@@ -55,7 +66,7 @@ __fzf_ripgrep() {
           --ansi --phony \
           --delimiter=":" \
           --reverse \
-          --preview="batcat -H {2} --color=always --style=header,grid {1}")
+          --preview="$BAT -H {2} --color=always --style=header,grid {1}")
 
   local ret=$?
   local list=(${selected//:/ })
