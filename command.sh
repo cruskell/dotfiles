@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 
+cd "$(dirname "$0")" || exit 1
+
 targets="local.bash vimrc tmux.conf"
+
+# macOS-specific dotfiles
+if [[ "$(uname -s)" == "Darwin" && -f macos/zshrc ]]; then
+  targets+=" macos/zshrc"
+fi
+
+dest_of() {
+  echo "$HOME/.$(basename "$1")"
+}
 
 _diff() {
   if [[ -n "$(which colordiff)" ]]; then
@@ -28,9 +39,9 @@ install() {
     return 0
   fi
   for target in $targets; do
-    local dest="$HOME/.$target"
+    local dest=$(dest_of "$target")
     echo "Copy '$target' to '$dest'..."
-    cp $target $dest
+    cp "$target" "$dest"
   done
   echo "Finished."
 }
@@ -38,8 +49,8 @@ install() {
 showdiff() {
   local target
   for target in $targets; do
-    local dest="$HOME/.$target"
-    _diff $dest $target
+    local dest=$(dest_of "$target")
+    _diff "$dest" "$target"
   done
 }
 
